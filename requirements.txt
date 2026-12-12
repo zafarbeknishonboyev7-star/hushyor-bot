@@ -1,0 +1,6 @@
+aiogram==3.34.0
+fastapi==0.168.0
+uvicorn[standard]==0.54.0
+httpx==0.29.0
+pyaxmlparser==0.3.31
+python-multipart==0.0.32
