@@ -7,13 +7,14 @@ from html import escape
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ChatMemberStatus, ChatType, ParseMode
+from aiogram.types import ChatMemberUpdated
 from aiogram.filters import Command, CommandStart
 from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message,
                            WebAppInfo)
 
 import db, scanner
 from analyze import ARCHIVE_EXT, DANGEROUS_EXT, MACRO_EXT, ext_of, verdict
-from config import BASE_URL, BOT_TOKEN, TG_MAX_DOWNLOAD
+from config import ADMIN_IDS, BASE_URL, BOT_TOKEN, TG_MAX_DOWNLOAD
 from i18n import LANGS, lang_from_code, t
 from render import bot_text
 from vt import VTError, vt
@@ -27,6 +28,67 @@ dp.include_router(r)
 PRIVATE = F.chat.type == ChatType.PRIVATE
 GROUP = F.chat.type.in_({ChatType.GROUP, ChatType.SUPERGROUP})
 HTTPS = BASE_URL.startswith("https://")
+
+
+# ---------------------------------------------------------------- foydalanuvchilarni hisobga olish
+@dp.update.outer_middleware()
+async def track(handler, event, data):
+    try:
+        ev = event.message or event.callback_query
+        if ev is not None:
+            chat = ev.chat if hasattr(ev, "chat") else (ev.message.chat if ev.message else None)
+            if chat and chat.type == ChatType.PRIVATE:
+                db.touch_user(ev.from_user)
+            elif chat and chat.type in (ChatType.GROUP, ChatType.SUPERGROUP):
+                db.touch_group(chat)
+    except Exception:
+        log.exception("track failed")
+    return await handler(event, data)
+
+
+@r.my_chat_member()
+async def on_my_member(u: ChatMemberUpdated):
+    st = u.new_chat_member.status
+    if u.chat.type == ChatType.PRIVATE:  # foydalanuvchi botni bloklasa / qayta ochsa
+        db.set_blocked(u.chat.id, st == ChatMemberStatus.KICKED)
+    else:  # bot guruhga qo'shildi yoki chiqarildi
+        active = st in (ChatMemberStatus.MEMBER, ChatMemberStatus.ADMINISTRATOR)
+        members = None
+        if active:
+            try:
+                members = await bot.get_chat_member_count(u.chat.id)
+            except Exception:
+                pass
+        db.touch_group(u.chat, active=active, members=members)
+
+
+def is_admin(user) -> bool:
+    return bool(user) and user.id in ADMIN_IDS
+
+
+@r.message(Command("myid"))
+async def myid(m: Message):
+    await m.answer(f"🆔 Sizning Telegram ID: <code>{m.from_user.id}</code>")
+
+
+@r.message(Command("admin"), PRIVATE)
+async def admin_cmd(m: Message):
+    if not is_admin(m.from_user):
+        return await m.answer(f"⛔ Bu buyruq faqat admin uchun.\nSizning ID: <code>{m.from_user.id}</code>")
+    s = db.admin_stats(days=1)["totals"]
+    text = (f"<b>📊 Hushyor statistikasi</b>\n\n"
+            f"👥 Jami foydalanuvchi: <b>{s['users']}</b>\n"
+            f"🆕 Bugun yangi: <b>{s['new_today']}</b> · 7 kunda: <b>{s['new_week']}</b>\n"
+            f"🔥 Bugun faol: <b>{s['active_today']}</b> · 7 kunda: <b>{s['active_week']}</b>\n"
+            f"🚫 Botni bloklagan: <b>{s['blocked']}</b>\n"
+            f"👥 Guruhlar: <b>{s['groups']}</b>\n"
+            f"🔍 Tekshiruvlar: <b>{s['scans']}</b> · bugun: <b>{s['scans_today']}</b>\n"
+            f"🔬 VirusTotal bugun: <b>{s['vt_today']}</b>/500")
+    kb = None
+    if HTTPS:
+        kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+            text="🛠 Admin panelni ochish", web_app=WebAppInfo(url=f"{BASE_URL}/admin"))]])
+    await m.answer(text, reply_markup=kb)
 
 
 def L(user) -> str:
@@ -210,7 +272,7 @@ async def on_group_doc(m: Message):
     lang = lang_from_code(m.from_user.language_code if m.from_user else None)
     try:
         data = (await bot.download(doc)).read()
-        rid = scanner.new_file_report(name, data, None)
+        rid = scanner.new_file_report(name, data, m.chat.id)
         d = await scanner.run_file_scan(rid, name, data, consent=False)
     except Exception:
         log.exception("group scan failed")

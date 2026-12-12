@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Hushyor — Admin panel</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== 60 / 30 / 10 — Mini App bilan bir xil ===== */
+:root{
+  --c60:#F3F5F4; --c30:#14233A; --c10:#FF5B3A;
+  --on30:#fff; --on10:#fff; --ink:#16191d; --mut:#5f6670; --card:#fff; --line:rgba(20,35,58,.12);
+  --danger:#E5383B; --susp:#F28C28; --caut:#E8B931; --clean:#2BA36B; --unk:#8A94A3;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--c60);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+:focus-visible{outline:3px solid var(--c10);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:0 16px 14px}
+.card h3{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mut{color:var(--mut);font-size:14px}
+.btn{background:var(--c10);color:var(--on10);border-radius:14px;min-height:50px;padding:0 20px;font-weight:700;width:100%}
+.btn:disabled{opacity:.5}
+.btn2{background:var(--c60);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--c30);color:var(--on30);padding:20px 20px 60px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top h1{font-size:28px;font-weight:800}
+.top p{margin:6px 0 0;opacity:.75;font-size:14px}
+.ref{background:rgba(255,255,255,.12);color:#fff;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.ref svg{width:22px;height:22px}
+.ref.spin svg{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lift{margin-top:-42px;position:relative}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px 14px}
+.kpi div{background:var(--card);border-radius:18px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi em{font-style:normal;font-size:13px;font-weight:700;color:var(--clean)}
+.kpi .hero{grid-column:1/-1;background:var(--c10);color:var(--on10)}
+.kpi .hero span{color:inherit;opacity:.85}
+.kpi .hero b{font-size:44px}
+.kpi .hero em{color:inherit;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 8px;margin-left:6px}
+.seg{display:flex;background:var(--c60);border-radius:10px;padding:3px}
+.seg button{font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--c30);color:#fff}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:18px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.chart i{display:block;width:100%;background:var(--c30);border-radius:5px 5px 2px 2px;min-height:2px;position:relative}
+.chart div:last-child i{background:var(--c10)}
+.chart small{font-size:10px;color:var(--mut)}
+.chart u{text-decoration:none;font-size:11px;font-weight:700}
+.bars{display:grid;gap:10px}
+.bars div{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.bars s{display:block;height:10px;border-radius:9px;background:var(--c60);text-decoration:none;overflow:hidden}
+.bars s i{display:block;height:100%;border-radius:9px;background:var(--d,var(--c30))}
+.bars b{text-align:end}
+.vt{height:10px;border-radius:9px;background:var(--c60);overflow:hidden;margin-top:8px}
+.vt i{display:block;height:100%;background:var(--c10)}
+</style>
+<main id="v-stats">
+ <header class="top"><div><h1>Admin panel</h1><p id="upd">Yuklanmoqda…</p></div>
+  <button class="ref" id="refresh" aria-label="Yangilash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button></header>
+ <div id="denied" class="card lift hide"><h3>⛔ Ruxsat yo'q</h3><p class="mut" id="deniedTxt" style="margin:0"></p></div>
+ <div id="statsBody">
+  <div class="kpi lift" id="kpi"></div>
+  <div class="card"><h3>So'nggi 14 kun <span class="seg" id="seg"><button data-k="new" aria-pressed="true">Yangi</button><button data-k="active" aria-pressed="false">Faol</button><button data-k="scans" aria-pressed="false">Tekshiruv</button></span></h3><div class="chart" id="chart"></div></div>
+  <div class="card"><h3>Tekshiruv natijalari</h3><div class="bars" id="verdicts"></div></div>
+  <div class="card"><h3>Tillar</h3><div class="bars" id="langs"></div></div>
+  <div class="card"><h3>VirusTotal limiti (bugun)</h3><div class="mut" id="vtTxt"></div><div class="vt"><i id="vtBar"></i></div></div>
+ </div>
+</main>
+
+<style>
+.ptitle{font-size:26px;font-weight:800;padding:22px 20px 14px;display:flex;justify-content:space-between;align-items:baseline}
+.ptitle span{font-size:15px;color:var(--mut);font-weight:500}
+.search{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font:16px Onest,sans-serif;background:var(--c60);color:var(--ink);margin-bottom:6px}
+.search:focus{outline:none;border-color:var(--c10)}
+.ulist{list-style:none;margin:0;padding:0}
+.ulist li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ulist li:last-child{border:0}
+.av{width:44px;height:44px;border-radius:50%;background:var(--c30);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;position:relative}
+.av.bl{background:var(--unk)}
+.av .on{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--clean);border:2px solid #fff}
+.ulist .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ulist .sub{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ulist .rt{text-align:end;font-size:13px;color:var(--mut);white-space:nowrap}
+.ulist .rt b{display:block;font-size:16px;color:var(--ink)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--c60);color:var(--mut);margin-left:4px;vertical-align:1px}
+.tag.r{background:#fde5e5;color:var(--danger)}
+.ulist a{color:inherit;text-decoration:none}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--d);margin:0 auto}
+</style>
+<main id="v-users" class="hide">
+ <h2 class="ptitle">Foydalanuvchilar <span id="uCount"></span></h2>
+ <div class="card"><input class="search" id="uSearch" placeholder="Ism, @username yoki ID bo'yicha qidirish" autocomplete="off"><ul class="ulist" id="uList"></ul></div>
+ <div class="card"><h3>Guruhlar <span class="mut" id="gCount"></span></h3><ul class="ulist" id="gList"></ul></div>
+</main>
+
+<main id="v-scans" class="hide">
+ <h2 class="ptitle">Tekshiruvlar <span>oxirgi 40 ta</span></h2>
+ <div class="card"><ul class="ulist" id="sList"></ul></div>
+</main>
+
+<style>
+textarea{width:100%;min-height:150px;resize:vertical;font:16px/1.5 Onest,sans-serif;color:var(--ink);background:var(--c60);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+textarea:focus{outline:none;border-color:var(--c10)}
+.warn{background:#fff4e5;border-radius:12px;padding:10px 12px;font-size:14px;margin:12px 0}
+.prog{height:12px;border-radius:9px;background:var(--c60);overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;background:var(--clean);width:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+</style>
+<main id="v-send" class="hide">
+ <h2 class="ptitle">Xabar yuborish</h2>
+ <div class="card">
+  <p class="mut" style="margin:0 0 10px">Xabar botni bloklamagan barcha foydalanuvchilarga yuboriladi.</p>
+  <textarea id="bcText" maxlength="4000" placeholder="Masalan: Hushyor yangilandi! Endi havolalarni ham tekshiradi 🛡"></textarea>
+  <div class="mut" id="bcLen" style="text-align:end;font-size:13px">0 / 4000</div>
+  <div id="bcStep1"><button class="btn" id="bcGo" style="margin-top:8px">Davom etish</button></div>
+  <div id="bcStep2" class="hide">
+   <div class="warn" id="bcWarn"></div>
+   <div class="row2"><button class="btn2" id="bcCancel">Bekor qilish</button><button class="btn" id="bcSend">Yuborish</button></div>
+  </div>
+  <div id="bcProg" class="hide"><div class="prog"><i id="bcBar"></i></div><div class="mut" id="bcTxt"></div></div>
+ </div>
+ <div class="card"><h3>Zaxira nusxa</h3>
+  <p class="mut" style="margin:0 0 12px">Bepul serverda baza qayta ishga tushganda o'chadi. Bot uni har 10 daqiqada sizning chatingizga fayl qilib saqlaydi va qadab (pin) qo'yadi. O'sha xabarni o'chirmang.</p>
+  <p class="mut" id="bkTxt" style="margin:0 0 12px"></p>
+  <button class="btn2" id="bkNow" style="width:100%">Hozir zaxiralash</button></div>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--c30);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--on30);opacity:.6;font-size:12px;font-weight:600;min-height:56px;justify-content:center;border-radius:12px}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{opacity:1;color:var(--c10)}
+</style>
+<nav class="tabs" id="tabs">
+ <button data-v="stats" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistika</button>
+ <button data-v="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-1.5-5-4-5.7"/></svg>Odamlar</button>
+ <button data-v="scans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9.5C7.4 20.3 4 16.5 4 12V6z"/></svg>Tekshiruvlar</button>
+ <button data-v="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Xabar</button>
+</nav>
+
+<script>
+{
+const tg = window.Telegram && Telegram.WebApp;
+const initData = tg ? tg.initData : "";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = n => Number(n || 0).toLocaleString("ru-RU");
+const LV = {danger:["Xavfli","var(--danger)"], suspicious:["Shubhali","var(--susp)"], caution:["Ehtiyot","var(--caut)"], clean:["Xavfsiz","var(--clean)"], unknown:["Noma'lum","var(--unk)"]};
+const LANG = {uz:"O'zbek", oz:"Ўзбек", ru:"Rus", en:"Ingliz", "?":"Noma'lum"};
+let D = null, chartKey = "new";
+
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#14233A"); tg.setBackgroundColor("#F3F5F4"); } catch(e){} }
+
+async function api(path, opt = {}) {
+  opt.headers = Object.assign({"X-Init-Data": initData}, opt.headers || {});
+  const r = await fetch(path, opt);
+  if (!r.ok) { const e = new Error(r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+function ago(ts) {
+  if (!ts) return "—";
+  const s = Date.now() / 1000 - ts;
+  if (s < 60) return "hozir";
+  if (s < 3600) return Math.floor(s / 60) + " daq oldin";
+  if (s < 86400) return Math.floor(s / 3600) + " soat oldin";
+  if (s < 86400 * 30) return Math.floor(s / 86400) + " kun oldin";
+  return new Date(ts * 1000).toLocaleDateString("ru-RU");
+}
+function openTg(url) { if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank"); }
+
+/* ---------- navigatsiya ---------- */
+function show(v) {
+  ["stats","users","scans","send"].forEach(x => $("#v-" + x).classList.toggle("hide", x !== v));
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.v === v ? "page" : "false"));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ---------- yuklash ---------- */
+async function load() {
+  $("#refresh").classList.add("spin");
+  try {
+    D = await api("/api/admin/stats");
+    $("#denied").classList.add("hide"); $("#statsBody").classList.remove("hide");
+    render();
+    $("#upd").textContent = "Yangilandi: " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"});
+  } catch (e) {
+    $("#statsBody").classList.add("hide"); $("#denied").classList.remove("hide");
+    $("#upd").textContent = "";
+    $("#deniedTxt").textContent = !initData ? "Admin panelni Telegram ichida, botga /admin yozib oching."
+      : "Sizning Telegram ID'ingiz ADMIN_IDS ro'yxatida yo'q. Botga /myid yozing va o'sha raqamni Render'dagi ADMIN_IDS sozlamasiga qo'shing.";
+  }
+  $("#refresh").classList.remove("spin");
+}
+$("#refresh").onclick = load;
+
+function render() {
+  const t = D.totals;
+  $("#kpi").innerHTML = `
+    <div class="hero"><span>Jami foydalanuvchilar</span><b>${num(t.users)}<em>+${num(t.new_today)} bugun</em></b></div>
+    <div><b>${num(t.active_today)}</b><span>Bugun faol</span></div>
+    <div><b>${num(t.active_week)}</b><span>7 kunda faol</span></div>
+    <div><b>${num(t.new_week)}</b><span>7 kunda yangi</span></div>
+    <div><b>${num(t.active_month)}</b><span>30 kunda faol</span></div>
+    <div><b>${num(t.scans)}</b><span>Tekshiruvlar · <em>+${num(t.scans_today)}</em> bugun</span></div>
+    <div><b>${num(t.groups)}</b><span>Guruhlar</span></div>
+    <div><b>${num(t.blocked)}</b><span>Botni bloklagan</span></div>
+    <div><b>${t.users ? Math.round((t.users - t.blocked) / t.users * 100) : 0}%</b><span>Botda qolganlar</span></div>`;
+  drawChart();
+  const vtot = Object.values(D.verdicts).reduce((a, b) => a + b, 0) || 1;
+  $("#verdicts").innerHTML = Object.keys(LV).filter(k => D.verdicts[k]).map(k => `<div style="--d:${LV[k][1]}"><span>${LV[k][0]}</span><s><i style="width:${D.verdicts[k] / vtot * 100}%"></i></s><b>${num(D.verdicts[k])}</b></div>`).join("") || `<p class="mut" style="margin:0">Hali tekshiruv yo'q.</p>`;
+  const ltot = Object.values(D.langs).reduce((a, b) => a + b, 0) || 1;
+  $("#langs").innerHTML = Object.entries(D.langs).map(([k, v]) => `<div><span>${esc(LANG[k] || k)}</span><s><i style="width:${v / ltot * 100}%"></i></s><b>${num(v)}</b></div>`).join("") || `<p class="mut" style="margin:0">Hali foydalanuvchi yo'q.</p>`;
+  $("#vtTxt").textContent = `${t.vt_today} / 500 so'rov ishlatildi`;
+  $("#vtBar").style.width = Math.min(100, t.vt_today / 5) + "%";
+  renderUsers(D.users);
+  renderGroups(); renderScans(); renderBackup(); bcState(D.broadcast);
+}
+
+function drawChart() {
+  const s = D.series, max = Math.max(1, ...s.map(x => x[chartKey]));
+  $("#chart").innerHTML = s.map(x => `<div title="${x.day}: ${x[chartKey]}"><u>${x[chartKey] || ""}</u><i style="height:${x[chartKey] / max * 100}%"></i><small>${x.day.slice(0, 2)}</small></div>`).join("");
+}
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => {
+  chartKey = b.dataset.k;
+  document.querySelectorAll("#seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  drawChart();
+});
+
+/* ---------- foydalanuvchilar ---------- */
+function renderUsers(list) {
+  $("#uCount").textContent = num(D.totals.users) + " ta";
+  $("#uList").innerHTML = list.length ? list.map(u => {
+    const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "—";
+    const online = Date.now() / 1000 - (u.last_seen || 0) < 600;
+    return `<li><span class="av ${u.blocked ? "bl" : ""}">${esc(name[0] || "?").toUpperCase()}${online ? '<i class="on"></i>' : ""}</span>
+      <div><div class="nm">${u.username ? `<a href="#" data-u="${esc(u.username)}">${esc(name)}</a>` : esc(name)}${u.blocked ? '<span class="tag r">bloklagan</span>' : ""}${u.is_premium ? '<span class="tag">⭐</span>' : ""}</div>
+      <div class="sub">${u.username ? "@" + esc(u.username) + " · " : ""}${u.user_id} · ${esc(LANG[u.lang || u.tg_lang] || u.lang || u.tg_lang || "")}</div>
+      <div class="sub">Qo'shilgan: ${ago(u.first_seen)}</div></div>
+      <div class="rt"><b>${num(u.scans)}</b>tekshiruv<br>${ago(u.last_seen)}</div></li>`;
+  }).join("") : `<li class="mut">Hech kim topilmadi.</li>`;
+  $("#uList").querySelectorAll("[data-u]").forEach(a => a.onclick = e => { e.preventDefault(); openTg("https://t.me/" + a.dataset.u); });
+}
+let st;
+$("#uSearch").oninput = e => {
+  clearTimeout(st);
+  st = setTimeout(async () => { try { renderUsers((await api("/api/admin/users?q=" + encodeURIComponent(e.target.value))).users); } catch(x){} }, 300);
+};
+function renderGroups() {
+  const g = D.groups;
+  $("#gCount").textContent = g.filter(x => x.active).length + " faol";
+  $("#gList").innerHTML = g.length ? g.map(x => `<li><span class="av ${x.active ? "" : "bl"}">${esc((x.title || "?")[0]).toUpperCase()}</span>
+    <div><div class="nm">${x.username ? `<a href="#" data-u="${esc(x.username)}">${esc(x.title)}</a>` : esc(x.title)}${x.active ? "" : '<span class="tag r">chiqarilgan</span>'}</div>
+    <div class="sub">${x.members ? num(x.members) + " a'zo · " : ""}qo'shilgan: ${ago(x.added)}</div></div>
+    <div class="rt"><b>${num(x.scans)}</b>fayl</div></li>`).join("") : `<li class="mut">Bot hali hech qaysi guruhga qo'shilmagan.</li>`;
+  $("#gList").querySelectorAll("[data-u]").forEach(a => a.onclick = e => { e.preventDefault(); openTg("https://t.me/" + a.dataset.u); });
+}
+
+/* ---------- tekshiruvlar ---------- */
+function renderScans() {
+  $("#sList").innerHTML = D.recent.length ? D.recent.map(s => `<li><span class="dot" style="--d:${(LV[s.level] || LV.unknown)[1]}"></span>
+    <div><div class="nm"><a href="/app?r=${encodeURIComponent(s.id)}">${esc(s.name)}</a></div>
+    <div class="sub">${s.group ? "👥 " : ""}${esc(s.who)}${s.username ? " · @" + esc(s.username) : ""}</div></div>
+    <div class="rt"><b style="color:${(LV[s.level] || LV.unknown)[1]}">${(LV[s.level] || LV.unknown)[0]}</b>${ago(s.created)}</div></li>`).join("") : `<li class="mut">Hali tekshiruv yo'q.</li>`;
+}
+
+/* ---------- xabar yuborish ---------- */
+const bcText = $("#bcText");
+bcText.oninput = () => { $("#bcLen").textContent = bcText.value.length + " / 4000"; };
+$("#bcGo").onclick = () => {
+  if (!bcText.value.trim()) return bcText.focus();
+  const n = D ? D.totals.users - D.totals.blocked : 0;
+  $("#bcWarn").textContent = `Bu xabar ${num(n)} kishiga yuboriladi. Yuborilgandan keyin qaytarib bo'lmaydi.`;
+  $("#bcStep1").classList.add("hide"); $("#bcStep2").classList.remove("hide");
+};
+$("#bcCancel").onclick = () => { $("#bcStep2").classList.add("hide"); $("#bcStep1").classList.remove("hide"); };
+$("#bcSend").onclick = async () => {
+  $("#bcSend").disabled = true;
+  try {
+    await api("/api/admin/broadcast", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:bcText.value})});
+    $("#bcStep2").classList.add("hide"); bcText.value = ""; bcText.oninput();
+    pollBc();
+  } catch (e) { $("#bcWarn").textContent = e.status === 409 ? "Oldingi xabar hali yuborilmoqda." : "Xatolik. Qayta urinib ko'ring."; }
+  $("#bcSend").disabled = false;
+};
+function bcState(b) {
+  if (!b || !b.total) return;
+  $("#bcProg").classList.remove("hide");
+  $("#bcBar").style.width = ((b.sent + b.failed) / b.total * 100) + "%";
+  $("#bcTxt").textContent = (b.running ? "Yuborilmoqda… " : "Tugadi. ") + `${num(b.sent)} ta yetkazildi, ${num(b.failed)} ta yetmadi (${num(b.total)} dan).`;
+  if (!b.running) $("#bcStep1").classList.remove("hide");
+}
+async function pollBc() {
+  try { const b = await api("/api/admin/broadcast"); bcState(b); if (b.running) setTimeout(pollBc, 1500); } catch(e){}
+}
+
+/* ---------- zaxira ---------- */
+function renderBackup() {
+  const b = D.backup;
+  $("#bkTxt").textContent = b.enabled ? "Oxirgi zaxira: " + (b.last_time ? ago(b.last_time) : "hali yo'q") : "Zaxira o'chiq: ADMIN_IDS sozlanmagan.";
+}
+$("#bkNow").onclick = async () => {
+  $("#bkNow").disabled = true;
+  try { const r = await api("/api/admin/backup", {method:"POST"}); $("#bkTxt").textContent = r.ok ? "✅ Zaxira chatingizga yuborildi." : "Zaxiralab bo'lmadi. Botga /start yozganmisiz?"; } catch(e){}
+  $("#bkNow").disabled = false;
+};
+
+load();
+}
+</script>
+</body>
+</html>

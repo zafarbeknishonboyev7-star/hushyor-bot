@@ -14,9 +14,10 @@ from aiogram.types import BotCommand, MenuButtonWebApp, Update, WebAppInfo
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
 
+import backup
 import db, scanner
 from bot import bot, dp
-from config import BASE_URL, BOT_TOKEN, VT_MAX_UPLOAD, WEBHOOK_SECRET
+from config import ADMIN_IDS, BASE_URL, BOT_TOKEN, VT_MAX_UPLOAD, WEBHOOK_SECRET
 from i18n import LANGS, T, lang_from_code
 from render import localize
 
@@ -30,9 +31,12 @@ BOT_USERNAME = ""
 async def lifespan(app: FastAPI):
     global BOT_USERNAME
     polling = None
+    tasks = []
     if BOT_TOKEN:
         me = await bot.me()
         BOT_USERNAME = me.username
+        await backup.restore(bot)  # bepul serverda baza o'chgan bo'lsa, zaxiradan tiklaymiz
+        tasks.append(asyncio.create_task(backup.loop(bot)))
         await bot.set_my_commands([BotCommand(command="start", description="Start / Boshlash"),
                                    BotCommand(command="lang", description="Til / Язык / Language"),
                                    BotCommand(command="help", description="Yordam / Help")])
@@ -40,15 +44,17 @@ async def lifespan(app: FastAPI):
             await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
                 text="Hushyor", web_app=WebAppInfo(url=f"{BASE_URL}/app")))
             await bot.set_webhook(f"{BASE_URL}/webhook/{WEBHOOK_SECRET}", drop_pending_updates=False,
-                                  allowed_updates=["message", "callback_query"], secret_token=WEBHOOK_SECRET)
+                                  allowed_updates=["message", "callback_query", "my_chat_member"], secret_token=WEBHOOK_SECRET)
             log.info("Webhook: %s/webhook/***", BASE_URL)
         else:  # mahalliy sinov: polling
             await bot.delete_webhook()
             polling = asyncio.create_task(dp.start_polling(bot, handle_signals=False))
             log.info("Polling mode (BASE_URL https emas)")
     yield
-    if polling:
-        polling.cancel()
+    if BOT_TOKEN:
+        await backup.backup_now(bot)  # o'chishdan oldin oxirgi zaxira
+    for t in tasks + ([polling] if polling else []):
+        t.cancel()
     await bot.session.close()
 
 
@@ -68,6 +74,11 @@ async def site():
 @app.get("/app", response_class=HTMLResponse)
 async def webapp():
     return _page("app.html")
+
+
+@app.get("/admin", response_class=HTMLResponse)
+async def admin_page():
+    return _page("admin.html")
 
 
 @app.get("/health")
@@ -200,3 +211,76 @@ async def history(lang: str = "uz", x_init_data: str | None = Header(None)):
         items.append({"id": rep["id"], "kind": rep["kind"], "name": rep["name"], "level": v,
                       "status": d.get("status"), "created": rep["created"]})
     return {"items": items}
+
+
+# ------------------------------------------------------------------ Admin panel API
+def require_admin(init_data: str | None) -> dict:
+    user = check_init_data(init_data)
+    if not user or user.get("id") not in ADMIN_IDS:
+        raise HTTPException(403, "not_admin")
+    return user
+
+
+@app.get("/api/admin/stats")
+async def admin_stats(x_init_data: str | None = Header(None)):
+    require_admin(x_init_data)
+    return db.admin_stats() | {"users": db.admin_users(), "recent": db.admin_recent_scans(),
+                               "groups": db.admin_groups(), "backup": backup.info(),
+                               "broadcast": _bc}
+
+
+@app.get("/api/admin/users")
+async def admin_users(q: str = "", x_init_data: str | None = Header(None)):
+    require_admin(x_init_data)
+    return {"users": db.admin_users(search=q)}
+
+
+_bc = {"running": False, "sent": 0, "failed": 0, "total": 0, "started": None}
+
+
+async def _broadcast(text: str):
+    from aiogram.exceptions import TelegramForbiddenError, TelegramRetryAfter
+    ids = db.broadcast_targets()
+    _bc.update(running=True, sent=0, failed=0, total=len(ids), started=time.time())
+    for uid in ids:
+        try:
+            await bot.send_message(uid, text, parse_mode=None, disable_web_page_preview=True)
+            _bc["sent"] += 1
+        except TelegramRetryAfter as e:
+            await asyncio.sleep(e.retry_after + 1)
+            try:
+                await bot.send_message(uid, text, parse_mode=None)
+                _bc["sent"] += 1
+            except Exception:
+                _bc["failed"] += 1
+        except TelegramForbiddenError:  # botni bloklagan
+            db.set_blocked(uid, True)
+            _bc["failed"] += 1
+        except Exception:
+            _bc["failed"] += 1
+        await asyncio.sleep(0.05)  # Telegram limiti: sekundiga ~30 xabar
+    _bc["running"] = False
+
+
+@app.post("/api/admin/broadcast")
+async def admin_broadcast(request: Request, x_init_data: str | None = Header(None)):
+    require_admin(x_init_data)
+    text = str((await request.json()).get("text", "")).strip()
+    if not text or len(text) > 4000:
+        raise HTTPException(400, "bad_text")
+    if _bc["running"]:
+        raise HTTPException(409, "busy")
+    asyncio.create_task(_broadcast(text))
+    return {"ok": True, "total": len(db.broadcast_targets())}
+
+
+@app.get("/api/admin/broadcast")
+async def admin_broadcast_status(x_init_data: str | None = Header(None)):
+    require_admin(x_init_data)
+    return _bc
+
+
+@app.post("/api/admin/backup")
+async def admin_backup(x_init_data: str | None = Header(None)):
+    require_admin(x_init_data)
+    return {"ok": await backup.backup_now(bot, force=True)}

@@ -15,3 +15,8 @@ VT_DAILY_LIMIT = int(os.getenv("VT_DAILY_LIMIT", "500"))
 
 TG_MAX_DOWNLOAD = 20 * 1024 * 1024   # Telegram Bot API cheklovi
 VT_MAX_UPLOAD = 32 * 1024 * 1024     # VirusTotal oddiy yuklash cheklovi
+
+# Admin(lar)ning Telegram ID raqami, vergul bilan: 123456789,987654321
+# O'z ID'ingizni bilish uchun botga /myid yozing.
+ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").replace(" ", "").split(",") if x.lstrip("-").isdigit()}
+BACKUP_EVERY = int(os.getenv("BACKUP_EVERY", "600"))  # zaxira nusxa har 10 daqiqada (o'zgarish bo'lsa)
