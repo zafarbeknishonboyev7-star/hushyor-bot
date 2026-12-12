@@ -107,7 +107,9 @@ def cached(kind: str, target: str):
             "SELECT * FROM reports WHERE kind=? AND target=? AND created>? ORDER BY created DESC LIMIT 1",
             (kind, target, time.time() - CACHE_TTL)).fetchone()
     rep = _row(r)
-    if rep and rep["data"].get("status") == "done":
+    # VirusTotal natijasi bilan tugagan tekshiruvlargina keshdan qaytariladi
+    # (kalit yo'q / limit tugagan paytdagi chala natija qayta ishlatilmaydi)
+    if rep and rep["data"].get("status") == "done" and rep["data"].get("vt_status") in ("found", "uploaded"):
         return rep
     return None
 
