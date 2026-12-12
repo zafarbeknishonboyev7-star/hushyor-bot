@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Hushyor</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== DIZAYN: 60 / 30 / 10 — faqat shu 3 rangni almashtiring ===== */
+:root{
+  --c60:#F3F5F4;   /* 60% asosiy rang: fon, kartalar */
+  --c30:#14233A;   /* 30% ikkinchi rang: sarlavha, navigatsiya, natija bloki */
+  --c10:#FF5B3A;   /* 10% urg'u: tugmalar, faol holat, muhim joylar */
+  /* yordamchi (o'zgartirish shart emas) */
+  --on30:#fff; --on10:#fff;
+  --ink:#16191d; --mut:#5f6670; --card:#fff; --line:rgba(20,35,58,.12);
+  --danger:#E5383B; --susp:#F28C28; --caut:#E8B931; --clean:#2BA36B; --unk:#8A94A3;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--c60);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+:focus-visible{outline:3px solid var(--c10);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1}
+.btn{background:var(--c10);color:var(--on10);border-radius:14px;min-height:50px;padding:0 20px;font-weight:700;width:100%;font-size:16px}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5}
+.btn2{background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:48px;padding:0 16px;font-weight:600;width:100%}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:0 16px 14px;box-shadow:0 1px 0 var(--line)}
+.card h3{font-size:17px;margin-bottom:10px}
+.mut{color:var(--mut);font-size:14px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--c30);color:var(--on30);padding:22px 20px 64px;position:relative;overflow:hidden}
+.top h1{font-size:30px;font-weight:800;max-width:calc(100% - 80px)}
+.top p{margin:8px 0 0;opacity:.8;font-size:15px;max-width:calc(100% - 90px)}
+.shield{position:absolute;right:-22px;top:14px;width:118px;opacity:.95}
+.lift{margin-top:-44px;position:relative}
+.pick{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;border:2px dashed var(--line);border-radius:16px;padding:22px 14px;background:var(--c60)}
+.pick svg{width:46px;height:46px}
+.pick b{font-size:18px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:14px;color:var(--mut)}
+.chk input{width:22px;height:22px;accent-color:var(--c10);flex:none;margin:0}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;margin:18px 0 12px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.urlrow{display:flex;gap:8px}
+.urlrow input{flex:1;min-height:50px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font:16px Onest,sans-serif;background:var(--c60);color:var(--ink)}
+.urlrow input:focus{outline:none;border-color:var(--c10)}
+.urlrow .btn{width:auto}
+.err{color:var(--danger);font-size:14px;margin-top:8px}
+.tg{background:var(--c30);color:var(--on30);border-radius:16px;padding:16px;text-align:center}
+.tg a{color:var(--c10);font-weight:700}
+</style>
+<main id="v-check">
+ <header class="top">
+  <svg class="shield" viewBox="0 0 120 140" aria-hidden="true"><path d="M60 6l48 18v38c0 32-21 58-48 70C33 120 12 94 12 62V24z" fill="var(--c10)"/><path d="M60 22l34 13v28c0 23-15 42-34 51V22z" fill="rgba(255,255,255,.18)"/><path d="M40 70l14 14 28-30" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1 data-t="ui_title">Fayl xavfsizmi?</h1>
+  <p data-t="ui_sub"></p>
+ </header>
+ <div class="card lift">
+  <div id="noTg" class="tg hide"></div>
+  <div id="scanBox">
+   <button class="pick" id="pickBtn" type="button">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="9" y="5" width="30" height="38" rx="5" fill="var(--c30)"/><path d="M24 31V17m0 0l-6 6m6-6l6 6" stroke="var(--c10)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b data-t="ui_drop">Faylni tanlash</b>
+    <span class="mut" data-t="ui_drop_hint"></span>
+   </button>
+   <input type="file" id="file" class="hide">
+   <label class="chk"><input type="checkbox" id="consent"><span data-t="ui_consent"></span></label>
+   <div class="or" data-t="ui_or_url"></div>
+   <form class="urlrow" id="urlForm">
+    <input id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://...">
+    <button class="btn" data-t="ui_check">Tekshirish</button>
+   </form>
+   <div class="err hide" id="err"></div>
+  </div>
+ </div>
+ <div class="card" id="recent"></div>
+</main>
+
+<style>
+.hero{background:var(--c30);color:var(--on30);padding:18px 20px 26px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--on30);opacity:.85;min-height:44px;font-weight:600}
+.vrow{display:flex;gap:18px;align-items:center;margin-top:6px}
+.ring{width:96px;height:96px;flex:none}
+.ring text{font:800 26px Onest,sans-serif;fill:#fff}
+.vt{font-size:24px;font-weight:800;line-height:1.1}
+.vname{font-size:13px;opacity:.75;margin-top:6px;word-break:break-all}
+.advice{margin:16px 0 0;font-size:15px;background:rgba(255,255,255,.08);border-left:4px solid var(--lv,var(--c10));border-radius:0 12px 12px 0;padding:10px 12px}
+.wait{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 10px;text-align:center}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--c10);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stack{display:flex;height:14px;border-radius:9px;overflow:hidden;background:var(--c60)}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--d);margin-right:6px}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;background:var(--c60);border-radius:12px;padding:10px 12px}
+.list li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--d,var(--unk))}
+.list small{display:block;color:var(--mut);font-size:13px}
+.hash{font:13px ui-monospace,monospace;word-break:break-all;background:var(--c60);border-radius:10px;padding:8px 10px;margin:4px 0 8px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.kv b{font-weight:600;word-break:break-all}
+.note{font-size:14px;color:var(--mut);background:var(--c60);border-radius:12px;padding:10px 12px}
+</style>
+<main id="v-report" class="hide">
+ <section class="hero" id="rHero"></section>
+ <div id="rBody" style="padding-top:14px"></div>
+</main>
+
+<style>
+.ptitle{font-size:26px;font-weight:800;padding:22px 20px 14px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;padding:12px 2px;border-bottom:1px solid var(--line);min-height:56px}
+.hist li:last-child button{border:0}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--d)}
+.hist .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .tm{font-size:13px;color:var(--mut)}
+</style>
+<main id="v-history" class="hide">
+ <h2 class="ptitle" data-t="ui_tab_history"></h2>
+ <div class="card"><ul class="hist" id="histList"></ul></div>
+</main>
+
+<style>
+.lband{background:var(--c30);color:var(--on30);padding:22px 20px 26px}
+.lband h2{font-size:26px;font-weight:800}
+.tip{border-left:4px solid var(--c10);padding-left:12px;margin-bottom:16px}
+.tip:last-child{margin-bottom:0}
+.tip b{display:block;font-size:16px;margin-bottom:2px}
+.tip span{font-size:15px;color:var(--mut)}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;font-size:15px}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--c10);color:var(--on10);display:grid;place-items:center;font-weight:800}
+.sos{display:flex;align-items:center;gap:14px;background:var(--c30);color:var(--on30);border-radius:16px;padding:14px 16px;margin-top:14px}
+.sos b{font-size:34px;color:var(--c10);line-height:1}
+</style>
+<main id="v-learn" class="hide">
+ <div class="lband"><h2 data-t="ui_learn_title"></h2></div>
+ <div style="padding-top:14px">
+  <div class="card" id="tips"></div>
+  <div class="card"><h3 data-t="ui_installed_title"></h3><ol class="steps" id="instSteps"></ol>
+   <div class="sos"><b>102</b><span class="mut" style="color:inherit;opacity:.85" id="sosTxt"></span></div>
+  </div>
+ </div>
+</main>
+
+<style>
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.langs button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;background:var(--c60)}
+.langs button[aria-pressed=true]{background:var(--c30);color:var(--on30);border-color:var(--c30)}
+.links{display:grid;gap:10px}
+</style>
+<main id="v-settings" class="hide">
+ <h2 class="ptitle" data-t="ui_tab_settings"></h2>
+ <div class="card"><h3 data-t="ui_lang"></h3><div class="langs" id="langs"></div></div>
+ <div class="card links">
+  <button class="btn" id="siteBtn" data-t="ui_site">Saytga o'tish</button>
+  <button class="btn2" id="shareBtn" data-t="ui_share"></button>
+ </div>
+ <div class="card"><p class="mut" style="margin:0" data-t="ui_about"></p></div>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--c30);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--on30);opacity:.6;font-size:12px;font-weight:600;min-height:56px;justify-content:center;border-radius:12px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{opacity:1;color:var(--c10)}
+</style>
+<nav class="tabs" id="tabs">
+ <button data-v="check" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9.5C7.4 20.3 4 16.5 4 12V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span data-t="ui_tab_check"></span></button>
+ <button data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="ui_tab_history"></span></button>
+ <button data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg><span data-t="ui_tab_learn"></span></button>
+ <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span data-t="ui_tab_settings"></span></button>
+</nav>
+
+<script>
+{
+const tg = window.Telegram && Telegram.WebApp;
+const initData = tg ? tg.initData : "";
+const inTg = !!initData;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const LV = {danger:"var(--danger)", suspicious:"var(--susp)", caution:"var(--caut)", clean:"var(--clean)", unknown:"var(--unk)"};
+const PL = {high:"var(--danger)", medium:"var(--susp)", low:"var(--caut)"};
+let S = {t:{}, lang:"uz", langs:{}, bot:"", base:""};
+let view = "check", pollTimer = null, current = null;
+const T = k => S.t[k] ?? k;
+
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor(css("--c30")); tg.setBackgroundColor(css("--c60")); tg.setBottomBarColor && tg.setBottomBarColor(css("--c30")); } catch(e){} }
+
+async function api(path, opt = {}) {
+  opt.headers = Object.assign({"X-Init-Data": initData}, opt.headers || {});
+  const r = await fetch(path, opt);
+  if (!r.ok) { const e = new Error(r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+function haptic(type) { try { tg && tg.HapticFeedback.notificationOccurred(type); } catch(e){} }
+function openLink(u) { if (tg && tg.openLink) tg.openLink(u); else window.open(u, "_blank"); }
+
+async function loadI18n(lang) {
+  const q = lang ? "?lang=" + lang : "";
+  S = await api("/api/i18n" + q);
+  document.documentElement.lang = S.lang === "oz" ? "uz-Cyrl" : S.lang;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T(el.dataset.t); });
+  $("#url").placeholder = T("ui_url_ph");
+  renderLearn(); renderLangs();
+  if (!inTg) {
+    $("#scanBox").classList.add("hide");
+    const nt = $("#noTg"); nt.classList.remove("hide");
+    nt.innerHTML = `<p style="margin:0 0 10px">${esc(T("ui_open_tg"))}</p>` + (S.bot ? `<a href="https://t.me/${esc(S.bot)}">@${esc(S.bot)}</a>` : "");
+  }
+}
+
+/* ---------- navigatsiya ---------- */
+function show(v) {
+  view = v;
+  ["check","history","learn","settings","report"].forEach(x => $("#v-" + x).classList.toggle("hide", x !== v));
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.v === v ? "page" : "false"));
+  if (tg) { v === "report" ? tg.BackButton.show() : tg.BackButton.hide(); }
+  if (v === "history") renderHistory();
+  if (v !== "report") clearTimeout(pollTimer);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
+if (tg) tg.BackButton.onClick(() => show("check"));
+
+/* ---------- tekshirish ---------- */
+function err(msg) { const e = $("#err"); e.textContent = msg; e.classList.toggle("hide", !msg); }
+$("#pickBtn").onclick = () => $("#file").click();
+$("#file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  if (f.size > 32 * 1024 * 1024) return err(T("ui_err_size"));
+  err("");
+  const fd = new FormData(); fd.append("file", f); fd.append("consent", $("#consent").checked ? "true" : "false");
+  openReport(null, f.name);
+  try { const r = await api("/api/scan/file", {method:"POST", body:fd}); openReport(r.id); }
+  catch (x) { show("check"); err(x.status === 429 ? "⏳ 1 soat / hour / час: 20" : T("ui_err_size")); }
+};
+$("#urlForm").onsubmit = async e => {
+  e.preventDefault();
+  const u = $("#url").value.trim();
+  if (!/^\S+\.\S{2,}/.test(u)) return err(T("ui_err_url"));
+  err(""); openReport(null, u);
+  try { const r = await api("/api/scan/url", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url:u})}); $("#url").value = ""; openReport(r.id); }
+  catch (x) { show("check"); err(T("ui_err_url")); }
+};
+
+/* ---------- natija ---------- */
+function openReport(id, pendingName) {
+  show("report");
+  clearTimeout(pollTimer);
+  if (!id) return renderWait(pendingName, false);
+  current = id;
+  poll(id, 0);
+}
+async function poll(id, n) {
+  if (current !== id || view !== "report") return;
+  let d;
+  try { d = await api(`/api/report/${encodeURIComponent(id)}?lang=${S.lang}`); } catch (e) { return; }
+  if (d.status === "pending") {
+    renderWait(d.name || d.url, d.vt_status === "uploading" || n > 3);
+    pollTimer = setTimeout(() => poll(id, n + 1), 3000);
+    return;
+  }
+  renderReport(d);
+  const lv = d.verdict && d.verdict.level;
+  haptic(lv === "danger" || lv === "suspicious" ? "error" : lv === "clean" ? "success" : "warning");
+}
+const backBtn = () => `<button class="back" id="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>${esc(T("ui_back"))}</button>`;
+function bindBack() { $("#bk").onclick = () => show("check"); }
+function renderWait(name, long) {
+  $("#rHero").innerHTML = backBtn() + `<div class="wait"><div class="spin"></div><b style="font-size:20px">${esc(T("ui_wait"))}…</b><div class="vname">${esc(name || "")}</div>${long ? `<div class="mut" style="color:inherit;opacity:.8">${esc(T("ui_wait_long"))}</div>` : ""}</div>`;
+  $("#rBody").innerHTML = "";
+  bindBack();
+}
+function ring(score, color) {
+  const r = 40, c = 2 * Math.PI * r, off = c * (1 - score / 100);
+  return `<svg class="ring" viewBox="0 0 96 96"><circle cx="48" cy="48" r="${r}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="9"/><circle cx="48" cy="48" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 48 48)"/><text x="48" y="57" text-anchor="middle">${score}</text></svg>`;
+}
+function renderReport(d) {
+  const lv = (d.verdict && d.verdict.level) || "unknown";
+  const col = LV[lv];
+  const title = d.kind === "url" ? d.url : d.name;
+  $("#rHero").style.setProperty("--lv", col);
+  $("#rHero").innerHTML = backBtn() + `<div class="vrow">${ring(d.verdict ? d.verdict.score : 0, col)}<div><div class="vt" style="color:${col}">${esc(String(d.verdict_title).replace(/^\S+\s/, ""))}</div><div class="vname">${esc(title)}</div></div></div><p class="advice">${esc(d.verdict_advice)}</p>`;
+  bindBack();
+  let h = "";
+  if (d.status === "need_consent") {
+    h += `<div class="card"><p class="note" style="margin:0 0 12px">${esc(d.vt_note || "")}</p><p class="mut" style="margin:0 0 12px">${esc(T("ui_consent"))}</p><button class="btn" id="cBtn">${esc(T("ui_consent_btn"))}</button></div>`;
+  }
+  const vt = d.vt;
+  if (vt && vt.total) {
+    const seg = [["malicious","var(--danger)","ui_m"],["suspicious","var(--susp)","ui_s"],["harmless","var(--clean)","ui_h"],["undetected","#c9cfd6","ui_u"]];
+    h += `<div class="card"><h3>${esc(T("ui_engines"))}</h3><div class="stack">${seg.map(s => `<i style="width:${vt[s[0]] / vt.total * 100}%;background:${s[1]}"></i>`).join("")}</div>
+      <div class="legend">${seg.map(s => `<span style="--d:${s[1]}"><b>${vt[s[0]]}</b> ${esc(T(s[2]))}</span>`).join("")}</div>`;
+    if (vt.detections && vt.detections.length) h += `<h3 style="margin-top:16px">${esc(T("ui_detections"))}</h3><ul class="list">${vt.detections.map(x => `<li style="--d:${x.category === "malicious" ? "var(--danger)" : "var(--susp)"}"><div><b>${esc(x.engine)}</b><small>${esc(x.result || x.category)}</small></div></li>`).join("")}</ul>`;
+    h += `</div>`;
+  } else if (d.vt_note && d.status !== "need_consent") {
+    h += `<div class="card"><p class="note" style="margin:0">ℹ️ ${esc(d.vt_note)}</p></div>`;
+  }
+  const loc = d.local || {};
+  if (loc.apk) {
+    const a = loc.apk;
+    h += `<div class="card"><h3>${esc(T("ui_perms"))}</h3><div class="kv" style="margin-bottom:12px"><span class="mut">App</span><b>${esc(a.label || "?")}</b><span class="mut">Package</span><b>${esc(a.package || "?")}</b>${a.version ? `<span class="mut">Version</span><b>${esc(a.version)}</b>` : ""}</div>
+      ${a.perms.length ? `<ul class="list">${a.perms.map(p => `<li style="--d:${PL[p.level]}"><div>${esc(p.text)}<small>${esc(p.name)}</small></div></li>`).join("")}</ul>` : ""}</div>`;
+  }
+  h += `<div class="card"><h3>${esc(T("ui_findings"))}</h3>${(loc.findings || []).length ? `<ul class="list">${loc.findings.map(f => `<li style="--d:${PL[f.level]}"><div>${esc(f.text)}</div></li>`).join("")}</ul>` : `<p class="mut" style="margin:0">${esc(T("ui_none"))}</p>`}</div>`;
+  if (d.hashes) {
+    h += `<div class="card"><h3>${esc(T("ui_hashes"))}</h3>${Object.entries(d.hashes).map(([k, v]) => `<div class="mut">${k.toUpperCase()}</div><div class="hash">${esc(v)}</div>`).join("")}<button class="btn2" id="cpBtn">${esc(T("ui_copy"))} SHA-256</button></div>`;
+  }
+  if (d.vt_link && vt) h += `<div class="card"><button class="btn" id="vtBtn">${esc(T("ui_open_vt"))}</button></div>`;
+  $("#rBody").innerHTML = h;
+  const cb = $("#cBtn");
+  if (cb) cb.onclick = async () => { cb.disabled = true; try { await api(`/api/consent/${d.id}`, {method:"POST"}); renderWait(title, true); poll(d.id, 4); } catch(e) { cb.disabled = false; } };
+  const cp = $("#cpBtn");
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(d.hashes.sha256); cp.textContent = T("ui_copied"); } catch(e){} };
+  const vb = $("#vtBtn");
+  if (vb) vb.onclick = () => openLink(d.vt_link);
+}
+
+/* ---------- tarix ---------- */
+function timeAgo(ts) { const d = new Date(ts * 1000); return d.toLocaleString(S.lang === "en" ? "en-GB" : S.lang === "ru" ? "ru-RU" : "uz-UZ", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}); }
+async function renderHistory(target = "#histList", limit = 30) {
+  const el = $(target);
+  let items = [];
+  try { items = (await api("/api/history")).items.slice(0, limit); } catch(e) {}
+  if (!items.length) { el.innerHTML = target === "#histList" ? `<li class="mut">${esc(T("ui_history_empty"))}</li>` : ""; return items; }
+  el.innerHTML = items.map(i => `<li><button data-id="${esc(i.id)}"><span class="dot" style="--d:${LV[i.level] || LV.unknown}"></span><span class="nm">${esc(i.name)}</span><span class="tm">${timeAgo(i.created)}</span></button></li>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => openReport(b.dataset.id));
+  return items;
+}
+async function renderRecent() {
+  const box = $("#recent");
+  box.innerHTML = `<h3>${esc(T("ui_tab_history"))}</h3><ul class="hist" id="recentList"></ul>`;
+  const items = await renderHistory("#recentList", 3);
+  box.classList.toggle("hide", !items.length);
+}
+
+/* ---------- bilim ---------- */
+function renderLearn() {
+  $("#tips").innerHTML = (T("ui_learn") || []).map(x => `<div class="tip"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("");
+  $("#instSteps").innerHTML = (T("ui_installed") || []).map(s => `<li>${esc(s)}</li>`).join("");
+  const last = (T("ui_installed") || []).slice(-1)[0] || "";
+  $("#sosTxt").textContent = last;
+}
+
+/* ---------- sozlamalar ---------- */
+function renderLangs() {
+  $("#langs").innerHTML = Object.entries(S.langs).map(([k, v]) => `<button data-l="${k}" aria-pressed="${k === S.lang}">${esc(v)}</button>`).join("");
+  $("#langs").querySelectorAll("button").forEach(b => b.onclick = async () => {
+    try { await api("/api/lang", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({lang:b.dataset.l})}); } catch(e){}
+    await loadI18n(b.dataset.l);
+  });
+}
+$("#siteBtn").onclick = () => openLink((S.base || location.origin) + "/");
+$("#shareBtn").onclick = () => {
+  const u = "https://t.me/" + S.bot;
+  const share = "https://t.me/share/url?url=" + encodeURIComponent(u);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(share); else openLink(share);
+};
+
+/* ---------- ishga tushirish ---------- */
+(async () => {
+  try { await loadI18n(); } catch(e) {}
+  const rid = new URLSearchParams(location.search).get("r");
+  if (rid) openReport(rid); else renderRecent();
+})();
+}
+</script>
+</body>
+</html>

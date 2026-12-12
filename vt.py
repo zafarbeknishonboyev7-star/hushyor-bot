@@ -5,8 +5,8 @@ import time
 
 import httpx
 
-from . import db
-from .config import VT_API_KEY, VT_DAILY_LIMIT, VT_MIN_INTERVAL
+import db
+from config import VT_API_KEY, VT_DAILY_LIMIT, VT_MIN_INTERVAL
 
 BASE = "https://www.virustotal.com/api/v3"
 

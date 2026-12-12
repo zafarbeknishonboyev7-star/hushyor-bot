@@ -1,7 +1,7 @@
 """Natijani foydalanuvchi tiliga o'girish (bot xabari va Mini App uchun)."""
 from html import escape
 
-from .i18n import t
+from i18n import t
 
 LEVEL_ICON = {"high": "🔴", "medium": "🟠", "low": "🟡"}
 

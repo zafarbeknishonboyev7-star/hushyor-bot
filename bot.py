@@ -11,12 +11,12 @@ from aiogram.filters import Command, CommandStart
 from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message,
                            WebAppInfo)
 
-from . import db, scanner
-from .analyze import ARCHIVE_EXT, DANGEROUS_EXT, MACRO_EXT, ext_of, verdict
-from .config import BASE_URL, BOT_TOKEN, TG_MAX_DOWNLOAD
-from .i18n import LANGS, lang_from_code, t
-from .render import bot_text
-from .vt import VTError, vt
+import db, scanner
+from analyze import ARCHIVE_EXT, DANGEROUS_EXT, MACRO_EXT, ext_of, verdict
+from config import BASE_URL, BOT_TOKEN, TG_MAX_DOWNLOAD
+from i18n import LANGS, lang_from_code, t
+from render import bot_text
+from vt import VTError, vt
 
 log = logging.getLogger("hushyor.bot")
 bot = Bot(BOT_TOKEN or "0:dummy", default=DefaultBotProperties(parse_mode=ParseMode.HTML))

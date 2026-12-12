@@ -74,7 +74,7 @@ Botga `/start` yozib sinab ko'ring.
 ```bash
 pip install -r requirements.txt
 export BOT_TOKEN=...  VT_API_KEY=...
-uvicorn app.main:app --port 8000
+uvicorn main:app --port 8000
 ```
 
 `BASE_URL` https bo'lmasa, bot polling rejimida ishlaydi. Bu rejimda Mini App tugmasi chiqmaydi, chunki Telegram faqat https manzilni qabul qiladi.

@@ -14,15 +14,15 @@ from aiogram.types import BotCommand, MenuButtonWebApp, Update, WebAppInfo
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from . import db, scanner
-from .bot import bot, dp
-from .config import BASE_URL, BOT_TOKEN, VT_MAX_UPLOAD, WEBHOOK_SECRET
-from .i18n import LANGS, T, lang_from_code
-from .render import localize
+import db, scanner
+from bot import bot, dp
+from config import BASE_URL, BOT_TOKEN, VT_MAX_UPLOAD, WEBHOOK_SECRET
+from i18n import LANGS, T, lang_from_code
+from render import localize
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("hushyor")
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 BOT_USERNAME = ""
 
 
@@ -62,12 +62,12 @@ def _page(name: str) -> str:
 
 @app.get("/", response_class=HTMLResponse)
 async def site():
-    return _page("site/index.html")
+    return _page("site.html")
 
 
 @app.get("/app", response_class=HTMLResponse)
 async def webapp():
-    return _page("webapp/index.html")
+    return _page("app.html")
 
 
 @app.get("/health")

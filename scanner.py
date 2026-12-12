@@ -5,10 +5,10 @@ import re
 import time
 from urllib.parse import urlsplit
 
-from . import db
-from .analyze import ARCHIVE_EXT, DANGEROUS_EXT, MACRO_EXT, hashes, local_scan, verdict
-from .config import VT_MAX_UPLOAD
-from .vt import VTError, vt
+import db
+from analyze import ARCHIVE_EXT, DANGEROUS_EXT, MACRO_EXT, hashes, local_scan, verdict
+from config import VT_MAX_UPLOAD
+from vt import VTError, vt
 
 log = logging.getLogger("hushyor.scan")
 

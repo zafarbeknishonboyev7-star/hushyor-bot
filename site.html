@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hushyor — firibgarlik va zararli fayllardan himoya</title>
+<meta name="claude:search" content="O'zbek tilidagi mini ilova: shubhali SMS yoki Telegram xabarini joylab, firibgarlik belgilarini tekshirish mumkin. Ilova xavf darajasini ko'rsatadi, keng tarqalgan firibgarlik sxemalarini tushuntiradi, test orqali o'rgatadi va aldanib qolganda nima qilish kerakligini aytadi. Qizil va oq rangli, ishlaydigan tekshiruvchi bilan. Spam va fishing tekshiruvchisi, kiberxavfsizlik bo'yicha qo'llanma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* 60/30/10 — Mini App bilan bir xil 3 rang */
+:root{--c60:#F3F5F4;--c30:#14233A;--c10:#FF5B3A;color-scheme:light;--bg:var(--c60);--ink:#16191d;--mut:#5f6670;--red:var(--c30);--redk:var(--c10);--card:#fff;--line:rgba(20,35,58,.12);--sky:#fff;--ok:#1d7a46;--warn:#a86200}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:800}
+h2{font-size:clamp(28px,4.5vw,42px)}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:clamp(48px,7vw,88px) 0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--redk);outline-offset:2px}
+p.lead{color:var(--mut);max-width:62ch;margin:0 0 28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding-block:14px}
+.nav b{font-size:18px;margin-right:auto;display:flex;gap:8px;align-items:center}
+.nav a{color:#fff;text-decoration:none;opacity:.9;font-weight:500;font-size:15px;padding:8px 0}
+.nav a:hover{opacity:1;text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);padding-block:clamp(28px,5vw,64px) clamp(40px,6vw,80px);align-items:start}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.hero p{font-size:18px;opacity:.95;max-width:46ch}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;padding:0;list-style:none}
+.facts li{background:rgba(255,255,255,.16);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500}
+.chk{background:var(--bg);color:var(--ink);border-radius:20px;padding:clamp(18px,3vw,28px);box-shadow:0 24px 60px rgba(60,0,0,.35)}
+.chk label{font-weight:700;display:block;margin-bottom:8px}
+textarea{width:100%;min-height:150px;resize:vertical;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
+textarea:focus{border-color:var(--redk);outline:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.btn{background:var(--c10);color:#fff;border:0;border-radius:12px;padding:12px 22px;min-height:46px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 16px;min-height:46px;font-weight:500}
+.ex{font-size:14px;color:var(--mut)}
+.res{margin-top:18px;display:none}
+.res.on{display:block}
+.meter{height:12px;border-radius:99px;background:var(--card);overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .5s}
+.verdict{font-size:22px;font-weight:800;margin:0}
+.flags{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.flags li{background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}
+.flags li b{display:block}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+ <div class="w">
+  <nav class="nav">
+   <b><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z" fill="var(--c10)"/><path d="M8.5 12l2.4 2.4L15.8 9.6" stroke="#14233A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Hushyor</b>
+   <a href="#apk">APK himoyasi</a><a href="#sxemalar">Sxemalar</a><a href="#test">Test</a><a href="#aldandim">Aldandim, nima qilay?</a>
+  </nav>
+  <div class="hero">
+   <div>
+    <h1>Xabar shubhali tuyuldimi? Pul o'tkazishdan oldin tekshirib ko'ring.</h1>
+    <p>SMS, Telegram yoki qo'ng'iroqdagi gaplarni shu yerga yozing. Ilova firibgarlar ko'p ishlatadigan belgilarni topib, xavf darajasini ko'rsatadi.</p>
+    <ul class="facts"><li>O'zbek, kirill va rus tilida</li><li>Matn hech qayerga yuborilmaydi</li><li>Bepul</li></ul>
+   </div>
+   <div class="chk">
+    <label for="msg">Shubhali xabar matni</label>
+    <textarea id="msg" placeholder="Masalan: Hurmatli mijoz, kartangiz bloklandi. Blokdan chiqarish uchun SMS kodni yuboring..."></textarea>
+    <div class="row">
+     <button class="btn" id="go">Tekshirish</button>
+     <button class="ghost" id="clr">Tozalash</button>
+    </div>
+    <div class="row ex">Namuna: <button class="ghost" data-s="0">Karta bloklandi</button><button class="ghost" data-s="1">Yutuq</button><button class="ghost" data-s="2">Oddiy xabar</button></div>
+    <div class="res" id="res" aria-live="polite">
+     <p class="verdict" id="vd"></p>
+     <div class="meter"><i id="bar"></i></div>
+     <div class="ex" id="sc"></div>
+     <ul class="flags" id="fl"></ul>
+     <p class="note">Bu avtomatik tekshiruv, kafolat bermaydi. Xavf past chiqsa ham, kodlar, parollar va karta ma'lumotlarini hech kimga bermang.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.apk{background:var(--c30);color:#fff}
+.apk .lead{color:#fff;opacity:.8}
+.ag{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.feat{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:12px}
+.feat li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:16px}
+.feat li::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c10);margin-top:2px;box-shadow:inset 0 0 0 6px var(--c30)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.cta a{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none}
+.cta .p{background:var(--c10);color:#fff}.cta .s{border:2px solid rgba(255,255,255,.35);color:#fff}
+.phone{background:var(--c60);color:var(--ink);border-radius:28px;padding:16px;max-width:360px;justify-self:center;width:100%;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.bub{background:#fff;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px;margin-bottom:10px}
+.bub.me{background:var(--c10);color:#fff;border-radius:16px 16px 4px 16px;margin-left:30%}
+.bub b.r{color:#E5383B}
+@media(max-width:820px){.ag{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="apk" id="apk">
+ <div class="w ag">
+  <div>
+   <h2>APK va zararli fayllarni Telegram'ning o'zida tekshiring</h2>
+   <p class="lead">Hushyor botiga faylni yuboring: 70 dan ortiq antivirus (VirusTotal) va APK ichki tahlili bir necha soniyada javob beradi.</p>
+   <ul class="feat">
+    <li>APK so'raydigan xavfli ruxsatlar: SMS o'qish, ekranni boshqarish, qurilma admini</li>
+    <li>Niqoblangan fayllar: «rasm.jpg.apk», «hujjat.pdf.exe»</li>
+    <li>Fishing havolalar va soxta bank saytlari</li>
+    <li>Guruh rejimi: guruhga tashlangan xavfli fayllardan avtomatik ogohlantirish</li>
+    <li>O'zbek, кирилл, русский, English</li>
+   </ul>
+   <div class="cta"><a class="p" href="https://t.me/{{BOT}}">Botni ochish</a><a class="s" href="https://t.me/{{BOT}}?startgroup=true">Guruhga qo'shish</a></div>
+  </div>
+  <div class="phone" aria-hidden="true">
+   <div class="bub me">📎 posilka_kuzatish.apk</div>
+   <div class="bub"><b class="r">🔴 XAVFLI</b><br>Bu faylni ochmang va o'rnatmang!<br><br>🔬 VirusTotal: 21 ta antivirus xavfli deb topdi<br>🔴 SMS'laringizni o'qiydi<br>🔴 Ekranni ko'radi va bosadi</div>
+   <div class="ex" style="text-align:center">Namuna natija</div>
+  </div>
+ </div>
+</section>
+
+<style>
+.rules{background:var(--sky)}
+.rl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:clamp(16px,3vw,32px)}
+.rl div{border-top:3px solid var(--ink);padding-top:14px}
+.rl b{font-size:19px;display:block;margin-bottom:4px}
+.rl span{color:var(--mut)}
+</style>
+<section class="rules">
+ <div class="w">
+  <h2>Hech qachon bermang: SMS kod, CVV va parol</h2>
+  <p class="lead">Haqiqiy bank xodimi bularni hech qachon so'ramaydi. Kim so'rasa ham, u firibgar.</p>
+  <div class="rl" id="rl"></div>
+ </div>
+</section>
+
+<style>
+.sx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.sx article{background:var(--card);border-radius:18px;padding:22px}
+.sx h3{font-size:21px}
+.sx q{display:block;quotes:none;background:var(--bg);border-left:4px solid var(--c10);border-radius:0 10px 10px 0;padding:10px 12px;font-size:15px;margin:10px 0 12px}
+.sx p{margin:0;font-size:15px}
+.sx p+p{margin-top:6px}
+.sx em{font-style:normal;font-weight:700;color:var(--redk)}
+.sx .ok{color:var(--ok);font-weight:700}
+</style>
+<section id="sxemalar">
+ <div class="w">
+  <h2>Eng ko'p uchraydigan 6 ta sxema</h2>
+  <p class="lead">Firibgarlar shoshiltiradi, qo'rqitadi yoki katta yutuq va'da qiladi. Har bir sxemaning namunasini ko'ring va qanday tanib olishni bilib oling.</p>
+  <div class="sx" id="sx"></div>
+  <p class="ex" style="margin-top:14px">Namunalar o'quv maqsadida yozilgan.</p>
+ </div>
+</section>
+
+<style>
+.qz{background:var(--ink);color:var(--bg)}
+.qz .lead{color:inherit;opacity:.75}
+.qbox{max-width:760px}
+.qprog{display:flex;gap:6px;margin-bottom:18px}
+.qprog i{flex:1;height:6px;border-radius:9px;background:rgba(127,127,127,.35)}
+.qprog i.y{background:#6fd39b}.qprog i.n{background:#ff7a6e}.qprog i.c{background:var(--bg)}
+.qmsg{background:var(--bg);color:var(--ink);border-radius:18px 18px 18px 4px;padding:18px 20px;font-size:17px;margin-bottom:6px}
+.qfrom{font-size:13px;opacity:.7;margin-bottom:16px}
+.qbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qbtn button{border:0;border-radius:14px;min-height:54px;font-weight:700;font-size:17px}
+.qbtn .s{background:#ff7a6e;color:#2a0905}.qbtn .x{background:#6fd39b;color:#05261a}
+.qbtn button:disabled{opacity:.45;cursor:default}
+.qfb{margin-top:16px;border-radius:14px;padding:14px 16px;background:rgba(127,127,127,.18);display:none}
+.qfb.on{display:block}
+.qfb b{font-size:18px}
+.qnext{margin-top:12px}
+.qend{font-size:clamp(40px,8vw,72px);font-weight:800;line-height:1}
+</style>
+<section class="qz" id="test">
+ <div class="w">
+  <h2>O'zingizni sinab ko'ring</h2>
+  <p class="lead">8 ta xabar. Har biri firibgarlikmi yoki oddiy xabarmi, aniqlang.</p>
+  <div class="qbox" id="qbox"></div>
+ </div>
+</section>
+
+<style>
+.ald{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,4vw,56px)}
+.call{background:var(--red);color:#fff;border-radius:22px;padding:clamp(22px,3vw,32px);align-self:start}
+.call .n{font-size:clamp(64px,10vw,96px);font-weight:800;line-height:1;color:var(--c10)}
+.call p{margin:.4em 0 0}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.steps li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--c10);display:grid;place-items:center;font-weight:800;color:var(--c10)}
+.steps b{display:block;font-size:18px}
+.steps span{color:var(--mut)}
+@media(max-width:820px){.ald{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="aldandim">
+ <div class="w">
+  <h2>Aldanib qoldingizmi? Vaqtni yo'qotmang</h2>
+  <p class="lead">Birinchi 30 daqiqa eng muhim: bank pulni hali ushlab qolishi mumkin. Uyalmang, bu har kimning boshiga tushishi mumkin.</p>
+  <div class="ald">
+   <div class="call">
+    <div class="n">102</div>
+    <p><b>Ichki ishlar organlari (militsiya)</b></p>
+    <p>Bankning ishonch telefoni esa kartangizning orqa tomonida va bank ilovasida yozilgan. Raqamni faqat o'sha yerdan oling, xabardagi raqamdan emas.</p>
+   </div>
+   <ol class="steps" id="st"></ol>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{background:var(--card);padding:28px 0;font-size:14px;color:var(--mut)}
+footer p{margin:0;max-width:80ch}
+</style>
+<footer>
+ <div class="w"><p>Hushyor — firibgarlik belgilarini tanishga yordam beruvchi o'quv ilovasi. Tekshiruv sizning qurilmangizda bajariladi, matn hech qayerga saqlanmaydi va yuborilmaydi. Ilova huquqni muhofaza qilish organlari yoki bank o'rnini bosmaydi.</p></div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const RULES=[
+ ['SMS kod va parol','Bank, Click yoki Payme xodimi ham kod so\'ramaydi.'],
+ ['Karta ma\'lumotlari','To\'liq karta raqami, amal qilish muddati va CVV faqat o\'zingizda qolsin.'],
+ ['Shoshilmang','"Hozir", "30 daqiqada" degan bosim — eng katta xavf belgisi.'],
+ ['O\'zingiz qo\'ng\'iroq qiling','Bankka kartadagi raqam orqali qayta qo\'ng\'iroq qilib tekshiring.']
+];
+$('#rl').innerHTML=RULES.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+
+// [nomi, regex, ball, izoh]
+const F=[
+ ['SMS kod yoki parol so\'ralmoqda',/(sms|смс)[\s-]*(kod|код|code)|tasdiqlash kodi|parol|пароль|kodni (yubor|ayt|kirit)|кодни|код из|скажите код|one.?time/i,40,'Hech bir tashkilot sizdan kod yoki parol so\'ramaydi. Bu eng aniq firibgarlik belgisi.'],
+ ['Karta ma\'lumotlari so\'ralmoqda',/cvv|cvc|karta (raqam|ma'lumot)|kartangiz raqam|amal qilish muddati|номер карты|срок действия|карта рақам/i,35,'Karta raqami, muddati va CVV kodi bilan pulingizni yechib olish mumkin.'],
+ ['Karta yoki hisob bloklangani bilan qo\'rqitish',/blok(la|dan)|bloklandi|muzlatil|заблок|блок|to'xtatil|приостанов|xavf ostida|shubhali operatsiya|подозрительн/i,25,'Qo\'rquv uyg\'otib, o\'ylashga vaqt bermaslik — klassik usul.'],
+ ['Shoshiltirish',/zudlik|tezda|shoshiling|darhol|hoziroq|bugun(gacha)? oxir|\d+\s*(daqiqa|soat|минут|час)|срочно|немедленно|tez orada o'chiriladi|последн/i,15,'Firibgar sizni o\'ylashdan oldin harakat qilishga majburlaydi.'],
+ ['Yutuq, sovg\'a yoki bepul pul va\'dasi',/yutu[qg]|g'olib|sovrin|sovg'a|bonus|priz|выигр|приз|подар|бесплатн|tekin|keshbek|кэшбэк|aksiya g'olib/i,25,'Siz qatnashmagan tanlovda yutib bo\'lmaydi. Odatda "soliq" yoki "yetkazish" uchun pul so\'rashadi.'],
+ ['Oldindan to\'lov talab qilinmoqda',/(to'lov|комисс|soliq|налог|yetkazib berish|доставк|sug'urta|страхов|oldindan|предоплат).{0,40}(to'la|o'tkaz|оплат|перевед|so'm|сум)|pul o'tkaz|переведите/i,20,'"Yutuqni olish uchun avval to\'lang" — bu har doim aldov.'],
+ ['Havola yoki fayl bor',/https?:\/\/|www\.|t\.me\/|bit\.ly|tinyurl|\.(apk|exe)\b|\b[a-z0-9-]+\.(xyz|top|click|site|online|icu|live|info)\b/i,20,'Havola soxta saytga olib borishi yoki .apk fayl telefoningizni buzishi mumkin. Rasmiy ilovani o\'zingiz oching.'],
+ ['O\'zini bank yoki davlat idorasi deb tanishtirish',/bank xavfsizlik|xavfsizlik xizmat|служба безопасн|markaziy bank|центральн.* банк|prokuratura|прокуратур|militsiya|милиция|soliq qo'mita|davlat xizmat/i,15,'Firibgarlar ko\'pincha rasmiy idora nomidan gapiradi. Raqamni o\'zingiz topib, qayta qo\'ng\'iroq qiling.'],
+ ['Qarindosh nomidan yordam so\'rash',/(ona|ota|aka|uka|opa|singil|o'g'l|qiz|мама|сын|дочь)\w*.{0,40}(yangi raqam|telefon(im)? (buzil|yo'qol)|muammo|avariya|qamoq|pul kerak|tashlab yubor|выручи|нужны деньги|новый номер)|bu mening yangi raqamim|это мой новый номер/i,30,'Avval eski raqamiga qo\'ng\'iroq qiling yoki faqat ikkingiz biladigan savol bering.'],
+ ['Ilova o\'rnatish yoki ekranni ko\'rsatish so\'ralmoqda',/anydesk|teamviewer|rustdesk|ekran(ni)? (ko'rsat|ulash)|демонстрац.* экран|установите приложение|ilovani (yuklab|o'rnat)/i,35,'Masofaviy boshqaruv ilovasi orqali firibgar telefoningizni to\'liq boshqaradi.'],
+ ['Juda yuqori daromad va\'dasi',/kuniga.{0,20}(\$|dollar|so'm|mln)|oyiga.{0,20}(\$|dollar|mln)|kafolatlangan daromad|garantir|гарантирован.* доход|kripto.{0,30}(daromad|foyda)|investitsiya.{0,30}foyda|uydan.{0,20}ishlab|лайк.{0,20}(оплат|заработ)|layk bosib/i,25,'Tez va kafolatlangan daromad — moliyaviy piramida yoki "layk uchun ish" aldovi.'],
+ ['Katta pul miqdori tilga olingan',/\d[\d\s.,]{2,}\s*(so'm|сум|\$|usd|dollar|mln|million|млн)/i,5,'O\'z-o\'zidan xavfli emas, lekin boshqa belgilar bilan birga ehtiyot bo\'ling.']
+];
+
+const SAMPLES=[
+ 'Hurmatli mijoz! Kartangiz bo\'yicha shubhali operatsiya aniqlandi va u bloklandi. Blokdan chiqarish uchun 30 daqiqa ichida telefoningizga kelgan SMS kodni ushbu raqamga yuboring.',
+ 'Tabriklaymiz! Siz aksiya g\'olibi bo\'ldingiz va 15 000 000 so\'m yutdingiz! Yutuqni olish uchun yetkazib berish to\'lovi 150 000 so\'mni o\'tkazing va havolaga kiring: http://yutuq-uz.click',
+ 'Salom, ertaga soat 10 da yig\'ilish bo\'ladi. Hisobotni olib kelishni unutmang.'
+];
+
+function check(){
+ const t=$('#msg').value.trim();
+ const res=$('#res');
+ if(!t){res.classList.add('on');$('#vd').textContent='Avval xabar matnini yozing';$('#vd').style.color='';$('#bar').style.width='0';$('#sc').textContent='';$('#fl').innerHTML='';return}
+ const hit=F.filter(f=>f[1].test(t));
+ let s=Math.min(100,hit.reduce((a,f)=>a+f[2],0));
+ let v,c;
+ if(s>=50){v='Yuqori xavf: firibgarlikka juda o\'xshaydi';c='var(--redk)'}
+ else if(s>=20){v='O\'rtacha xavf: ehtiyot bo\'ling';c='var(--warn)'}
+ else {v='Aniq xavf belgilari topilmadi';c='var(--ok)'}
+ res.classList.add('on');
+ $('#vd').textContent=v;$('#vd').style.color=c;
+ const b=$('#bar');b.style.background=c;b.style.width=Math.max(s,4)+'%';
+ $('#sc').textContent=`Xavf darajasi: ${s} / 100 · topilgan belgilar: ${hit.length}`;
+ $('#fl').innerHTML=hit.length?hit.map(f=>`<li><b>${esc(f[0])}</b>${esc(f[3])}</li>`).join(''):'<li>Bu matnda keng tarqalgan firibgarlik iboralari yo\'q. Shunday bo\'lsa ham, notanish odam pul yoki ma\'lumot so\'rasa, to\'xtab tekshiring.</li>';
+}
+$('#go').onclick=check;
+$('#clr').onclick=()=>{$('#msg').value='';$('#res').classList.remove('on');$('#msg').focus()};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{$('#msg').value=SAMPLES[+b.dataset.s];check()});
+$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))check()});
+
+const SX=[
+ ['"Kartangiz bloklandi"','Bank xavfsizlik xizmatidan. Kartangizdan shubhali to\'lov urinishi bo\'ldi. Uni bekor qilish uchun kelgan kodni ayting.','Qo\'ng\'iroq qiluvchi bank xodimi bo\'lib chiqadi va kod so\'raydi.','Go\'shakni qo\'ying va kartaning orqasidagi raqamga o\'zingiz qo\'ng\'iroq qiling.'],
+ ['Soxta yutuq va aksiya','Tabriklaymiz! Siz telefon yutdingiz. Yetkazish uchun 99 000 so\'m to\'lang.','Siz qatnashmagan tanlov, oldindan to\'lov, shoshiltirish.','Haqiqiy yutuq uchun pul to\'lanmaydi. Hech narsa o\'tkazmang.'],
+ ['"Ona, bu mening yangi raqamim"','Ona, telefonim buzildi, bu yangi raqam. Shoshilinch 2 mln kerak, kartaga tashlab yuboring.','Yangi raqam, favqulodda vaziyat, qo\'ng\'iroq qilishdan qochish.','Eski raqamiga qo\'ng\'iroq qiling yoki faqat siz biladigan savol bering.'],
+ ['OLX va e\'lonlarda "xaridor"','Mahsulotingizni olaman, pulni o\'tkazish uchun havolaga kirib karta ma\'lumotlarini yozing.','Pul olish uchun karta muddati, CVV yoki SMS kod so\'raladi.','Pul olish uchun faqat karta raqami yetarli. Boshqa ma\'lumot bermang.'],
+ ['Uydan ishlash va layk uchun pul','Kuniga 500 000 so\'m! Faqat layk bosasiz. Boshlash uchun depozit qo\'ying.','Oson va katta daromad, keyin "daraja ochish" uchun to\'lov.','Ish beruvchi sizdan pul so\'ramaydi. Bu piramida.'],
+ ['Soxta ilova (.apk)','Sizga posilka keldi. Kuzatish uchun ilovani yuklab oling: posilka.apk','Telegramda yuborilgan .apk fayl yoki notanish havola.','Ilovalarni faqat Google Play yoki App Store\'dan o\'rnating.']
+];
+$('#sx').innerHTML=SX.map(s=>`<article><h3>${s[0]}</h3><q>${s[1]}</q><p><em>Belgisi:</em> ${s[2]}</p><p><span class="ok">Nima qilish kerak:</span> ${s[3]}</p></article>`).join('');
+
+const Q=[
+ ['Bankdan: Kartangizga 1 250 000 so\'m tushdi. Balans: 3 400 000 so\'m.','Bank (rasmiy SMS)',0,'Oddiy bildirishnoma: hech narsa so\'ralmayapti. Shunday bo\'lsa ham, balansni ilovada tekshirish foydali.'],
+ ['Hurmatli mijoz, hisobingiz muzlatildi. Qayta faollashtirish uchun kirish: http://bank-uz-secure.online','+998 noma\'lum raqam',1,'Qo\'rqitish va soxta havola. Rasmiy bank bunday domendan foydalanmaydi.'],
+ ['Opa, bu men, yangi raqam. Hozir gaplasha olmayman, 800 ming kerak, kechqurun qaytaraman.','Telegram, yangi kontakt',1,'Yangi raqam va gaplashishdan qochish. Avval eski raqamiga qo\'ng\'iroq qiling.'],
+ ['Sizning kodingiz: 482913. Uni hech kimga aytmang, hatto bank xodimiga ham.','Click (rasmiy SMS)',0,'Bu xizmatning o\'zidan kelgan kod. Faqat kodni hech kimga aytmasangiz bo\'ldi.'],
+ ['OLX: Mahsulotingizni sotib oldim. Pulni olish uchun karta muddati va CVV kodini kiriting: olx-pay.site','Telegram',1,'Pul olish uchun CVV kerak emas. Bu soxta to\'lov sahifasi.'],
+ ['Salom! Ertaga darsga kitobni olib keling, 3-sahifadan boshlaymiz.','Ustoz',0,'Oddiy xabar: na pul, na ma\'lumot so\'ralmoqda.'],
+ ['Xavfsizlik xizmati: kartangizni himoyalash uchun AnyDesk ilovasini o\'rnating, xodim ulanadi.','Qo\'ng\'iroqdan keyin SMS',1,'Masofaviy boshqaruv ilovasi orqali firibgar telefoningizni boshqaradi.'],
+ ['Sizning posilkangiz pochtaga keldi. Shaxsni tasdiqlovchi hujjat bilan kelib oling.','Pochta bo\'limi',0,'Hech qanday to\'lov, havola yoki kod so\'ralmagan. Shubha bo\'lsa, bo\'limga o\'zingiz qo\'ng\'iroq qiling.']
+];
+let qi=0,ans=[];
+function qdraw(){
+ const box=$('#qbox');
+ const prog=`<div class="qprog">${Q.map((_,i)=>`<i class="${i<ans.length?(ans[i]?'y':'n'):(i===qi?'c':'')}"></i>`).join('')}</div>`;
+ if(qi>=Q.length){
+  const r=ans.filter(Boolean).length;
+  const m=r===Q.length?'A\'lo! Firibgarlarga osonlikcha aldanmaysiz.':r>=6?'Yaxshi natija. Qolgan belgilarni ham yodda tuting.':'Yuqoridagi sxemalarni yana bir bor ko\'rib chiqing, ular hayotda juda ko\'p uchraydi.';
+  box.innerHTML=prog+`<div class="qend">${r} / ${Q.length}</div><p style="font-size:18px">${m}</p><button class="btn" id="qr">Qaytadan boshlash</button>`;
+  $('#qr').onclick=()=>{qi=0;ans=[];qdraw()};return;
+ }
+ const q=Q[qi];
+ box.innerHTML=prog+`<div class="qmsg">${q[0]}</div><div class="qfrom">Kimdan: ${q[1]} · ${qi+1}/${Q.length}</div>
+ <div class="qbtn"><button class="s" data-a="1">Firibgarlik</button><button class="x" data-a="0">Oddiy xabar</button></div>
+ <div class="qfb" id="qfb"></div>`;
+ box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+  const ok=+b.dataset.a===q[2];ans.push(ok);
+  box.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);
+  const fb=$('#qfb');fb.classList.add('on');
+  fb.innerHTML=`<b>${ok?'To\'g\'ri!':'Noto\'g\'ri.'}</b> Bu ${q[2]?'firibgarlik':'oddiy xabar'}. ${q[3]}<div class="qnext"><button class="btn" id="qn">${qi<Q.length-1?'Keyingisi':'Natijani ko\'rish'}</button></div>`;
+  const n=$('#qn');n.focus();n.onclick=()=>{qi++;qdraw()};
+ });
+}
+qdraw();
+
+const ST=[
+ ['Bankka darhol qo\'ng\'iroq qiling','Kartani bloklating va o\'tkazmani to\'xtatishni so\'rang. Ko\'pchilik bank ilovasida kartani o\'zingiz ham bloklay olasiz.'],
+ ['Parollarni almashtiring','Bank ilovasi, Telegram (ikki bosqichli parolni yoqing) va pochta parolini yangilang.'],
+ ['Masofaviy ilovalarni o\'chiring','AnyDesk yoki notanish .apk o\'rnatgan bo\'lsangiz, darhol o\'chirib tashlang.'],
+ ['Dalillarni saqlang','Xabarlar skrinshoti, firibgarning raqami, karta raqami, o\'tkazma cheki va vaqtini saqlab qo\'ying.'],
+ ['102 ga yoki ichki ishlar bo\'limiga ariza bering','Dalillar bilan murojaat qiling. Ariza qabul qilinganini tasdiqlovchi hujjat oling.'],
+ ['Yaqinlaringizni ogohlantiring','Akkauntingiz buzilgan bo\'lsa, firibgar sizning nomingizdan ularga ham yozishi mumkin.']
+];
+$('#st').innerHTML=ST.map(s=>`<li><div><b>${s[0]}</b><span>${s[1]}</span></div></li>`).join('');
+}
+</script>
+</body>
+</html>
